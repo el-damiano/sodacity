@@ -8,7 +8,7 @@ canvas.setAttribute("height", CANVAS_HEIGHT);
 let levelObjects = {
     "ground": [],
     "play": [],
-    "sky": [] 
+    "sky": []
 }
 
 let player = new Avatar(50, 50, 256, 256, "player");
@@ -19,8 +19,7 @@ levelObjects["play"].push(player);
 levelObjects["play"].push(stone);
 
 animate();
-
-
+window.onload = websocket();
 
 function animate() {
     window.requestAnimationFrame(animate);
@@ -37,7 +36,7 @@ function update() {
     if(keyPressed[actionMap["move_up"]]) player.movementY -= 1;
     if(keyPressed[actionMap["move_down"]]) player.movementY += 1;
     player.update();
-    
+
 
 }
 
@@ -69,3 +68,30 @@ window.addEventListener('keyup', (event) => {
     let key = event.key.toLowerCase();
     keyPressed[key] = false;
 });
+
+function websocket() {
+    var conn;
+    if (window["WebSocket"]) {
+        console.log("WebSocket initiated");
+        conn = new WebSocket("ws://" + document.location.host + "/ws");
+
+        conn.onclose = function (evt) {
+            console.log("Connection closed.");
+        };
+        conn.onmessage = function (evt) {
+            var messages = evt.data.split('\n');
+            console.log("Message received: " + messages);
+        };
+    } else {
+        console.log("Your browser does not support WebSockets");
+    }
+
+    window.msg = function(message) {
+        if (conn.readyState === WebSocket.OPEN) {
+            conn.send(message);
+            console.log("Message sent: " + message);
+        } else {
+            console.log("Connection is not open.");
+        }
+    };
+}
